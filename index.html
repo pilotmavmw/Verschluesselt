@@ -117,7 +117,7 @@ function home(){
     <div class="chips" id="time" style="margin:8px 0">
       ${[30,60,90].map(t=>`<span class="chip" data-t="${t}">${t}s</span>`).join('')}
     </div>
-    <b>Durchgänge pro Spieler</b>
+    <b>Durchgänge pro Spieler (als Präsentator)</b>
     <div class="chips" id="rounds" style="margin:8px 0">
       ${[1,2,3,5].map(r=>`<span class="chip" data-r="${r}">${r}</span>`).join('')}
     </div>
@@ -149,13 +149,13 @@ function home(){
 function rules(){
   $app.innerHTML=`<h1>Spielregeln</h1>
   <div class="panel"><ol class="rules">
-   <li>Reihum ist jeweils ein Spieler der <b>Vorleser</b>.</li>
-   <li>Auf der Karte steht ein Satz in <b>Lautschrift</b>, z. B. „Üshp ihn ainyt jod“. Er klingt vorgelesen wie ein echtes deutsches Wort oder ein Satz.</li>
-   <li>Der Vorleser liest den Text <b>laut und deutlich</b> vor, ohne die Lösung zu verraten.</li>
-   <li>Alle anderen raten gleichzeitig, was gemeint ist („Ich bin ein Idiot“).</li>
-   <li>Wer die Lösung nennt, bekommt die <b>Karte</b>; der Vorleser bekommt ebenfalls einen Punkt. Tippe auf „Gelöst“.</li>
-   <li>Zu schwer? Tippe auf <b>„Tipp“</b> (kostet nichts, aber die Lösung zählt dann nur ½ Punkt) oder <b>„Überspringen“</b>.</li>
-   <li>Ist die Zeit um, ist der nächste Spieler dran. Nach den eingestellten Durchgängen gewinnt, wer die meisten Punkte hat.</li>
+   <li>Reihum ist ein Spieler der <b>Präsentator</b>. Die Rolle wechselt nach jeder Runde.</li>
+   <li>Der Präsentator hält das Handy so, dass die anderen die Karte sehen. Auf ihr steht ein Satz in <b>Lautschrift</b>, z. B. „Üshp ihn ainyt jod“. Vorgelesen klingt er wie ein echter deutscher Satz.</li>
+   <li>Die Rätselnden lesen den Text laut und raten, was gemeint ist („Ich bin ein Idiot“).</li>
+   <li>Mit den Buttons kann der Präsentator die <b>Lösung</b> und den <b>Tipp</b> ein- und wieder ausblenden, zum Beispiel um zu prüfen oder zu helfen.</li>
+   <li>Wurde die Karte gelöst, tippt der Präsentator auf <b>„Gelöst“</b> und wählt den Spieler, der es erraten hat. Dieser erhält die Karte (1 Punkt).</li>
+   <li>Zu schwer? Mit <b>„Überspringen“</b> kommt die nächste Karte.</li>
+   <li>Ist die Zeit um, ist der nächste Spieler Präsentator. Nach den eingestellten Durchgängen gewinnt, wer die meisten Karten hat.</li>
   </ol></div>
   <button class="big" id="back">Zurück</button>`;
   document.getElementById('back').onclick=home;
@@ -176,8 +176,8 @@ function nextCard(){
 function intro(){
   const p=game.turn%game.names.length;
   $app.innerHTML=`<div class="spacer"></div>
-   <h2>${esc(game.names[p])} ist Vorleser</h2>
-   <p class="sub">Runde ${Math.floor(game.turn/game.names.length)+1} von ${st.rounds}<br>Reiche das Handy so, dass nur der Vorleser die Lösung sieht.</p>
+   <h2>${esc(game.names[p])} ist Präsentator</h2>
+   <p class="sub">Runde ${Math.floor(game.turn/game.names.length)+1} von ${st.rounds}<br>Der Präsentator hält das Handy so, dass die anderen die Karte sehen.</p>
    <button class="big green" id="go">Los! (${st.time}s)</button>
    <div class="spacer"></div>
    <button class="ghost" id="quit">Spiel beenden</button>`;
@@ -186,30 +186,41 @@ function intro(){
 }
 
 function play(p){
-  let left=st.time,card=nextCard(),revealed=false,hint=false,ended=false;
+  let left=st.time,card=nextCard(),showSol=false,showTip=false,picking=false,ended=false;
   const draw=()=>{
+    const others=game.names.map((n,i)=>[n,i]).filter(x=>x[1]!==p);
     $app.innerHTML=`
-     <div class="who">${esc(game.names[p])} liest vor · ${game.cards[p]} Karten</div>
+     <div class="who">${esc(game.names[p])} präsentiert · ${game.cards[p]} Karten gelöst</div>
      <div class="timer" id="t">${left}</div>
      <div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>
-     <div class="card cat${card[0]} ${revealed?'solved':''}">
-       ${revealed?`<div>${esc(card[2])}</div>`:esc(card[1])}
-       ${hint||revealed?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
+     <div class="card cat${card[0]} ${showSol?'solved':''}">
+       <div>${esc(showSol?card[2]:card[1])}</div>
+       ${showTip?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
      </div>
      <div class="spacer"></div>
-     ${revealed?`<button class="big" id="next">Nächste Karte</button>`:`
-       <div class="row"><button id="hint" class="dark">Tipp</button><button id="skip" class="dark">Überspringen</button></div>
-       <button class="big green" id="ok">Gelöst ✓</button>`}`;
-    if(revealed){document.getElementById('next').onclick=()=>{card=nextCard();revealed=false;hint=false;draw()}}
-    else{
-      document.getElementById('hint').onclick=()=>{hint=true;draw()};
-      document.getElementById('skip').onclick=()=>{card=nextCard();hint=false;draw()};
-      document.getElementById('ok').onclick=()=>{
-        const pts=hint?0.5:1;
-        game.scores[p]+=pts;game.cards[p]++;
-        // Raten: den Punkt bekommt der Vorleser; Rater wählen wir nicht einzeln aus.
-        revealed=true;draw();
-      };
+     ${picking?`<h2>Wer hat gelöst?</h2>
+       ${others.map(([n,i])=>`<button class="big" data-i="${i}">${esc(n)}</button>`).join('')}
+       <button class="ghost" id="cancel">Abbrechen</button>`:`
+       <div class="row">
+         <button id="sol" class="dark">${showSol?'Lösung ausblenden':'Lösung zeigen'}</button>
+         <button id="tip" class="dark">${showTip?'Tipp ausblenden':'Tipp zeigen'}</button>
+       </div>
+       <div class="row" style="margin-top:10px">
+         <button id="skip" class="dark">Überspringen</button>
+         <button id="ok" class="green" style="background:#2e7d32;color:#fff">Gelöst ✓</button>
+       </div>`}`;
+    if(picking){
+      document.querySelectorAll('button[data-i]').forEach(btn=>btn.onclick=()=>{
+        const i=+btn.dataset.i;
+        game.scores[i]++;game.cards[i]++;
+        card=nextCard();showSol=false;showTip=false;picking=false;draw();
+      });
+      document.getElementById('cancel').onclick=()=>{picking=false;draw()};
+    }else{
+      document.getElementById('sol').onclick=()=>{showSol=!showSol;draw()};
+      document.getElementById('tip').onclick=()=>{showTip=!showTip;draw()};
+      document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;draw()};
+      document.getElementById('ok').onclick=()=>{picking=true;draw()};
     }
   };
   draw();
