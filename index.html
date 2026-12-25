@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#d32f45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Verschlüsselt</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d32f45;color:#fff;overscroll-behavior:none}
+#app{min-height:100%;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),16px) 18px max(env(safe-area-inset-bottom),16px)}
+h1{font-size:2rem;margin:.2em 0;letter-spacing:.04em;text-align:center}
+h2{margin:.3em 0;text-align:center}
+.sub{text-align:center;opacity:.9;margin:0 0 1em}
+.panel{background:#fff;color:#222;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;background:#fff;color:#d32f45;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+button.big{width:100%;font-size:1.2rem;margin-top:10px}
+button.green{background:#2e7d32;color:#fff}
+button.dark{background:#333;color:#fff}
+button.ghost{background:transparent;color:#fff;box-shadow:none;text-decoration:underline}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:10px;border:2px solid #ddd;margin:4px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:20px;background:#eee;color:#555;font-weight:600;cursor:pointer;user-select:none}
+.chip.on{background:#d32f45;color:#fff}
+.card{background:#d32f45;border:4px solid #fff;border-radius:22px;padding:28px 18px;text-align:center;font-size:2rem;font-weight:800;line-height:1.25;min-height:230px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35);margin:14px 0;word-break:break-word}
+.card.cat1{background:#e8a33d}
+.card.solved{background:#fff;color:#d32f45;flex-direction:column}
+.card .tip{font-size:1rem;font-weight:600;margin-top:14px;color:#555}
+.timer{font-size:3rem;font-weight:900;text-align:center}
+.bar{height:10px;background:rgba(255,255,255,.3);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:#fff;transition:width .25s linear}
+.who{text-align:center;font-size:1.1rem}
+.score{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:1.1rem}
+.small{font-size:.85rem;opacity:.85;text-align:center}
+.spacer{flex:1}
+ol.rules{padding-left:1.2em;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// [Kategorie 0 = Allgemein, 1 = Deutsche Kultur]: Kartentext (Lautschrift), Lösung, Tipp
+const CARDS = [
+ [0,"Üshp ihn ainyt jod","Ich bin ein Idiot","Selbstironischer Spruch, meist nach einem Fehler oder Missgeschick."],
+ [0,"Wih gäht ess dia","Wie geht es dir?","Klassische Frage zur Begrüßung."],
+ [0,"Tass isst mia ehgahl","Das ist mir egal","Man zeigt damit Gleichgültigkeit."],
+ [0,"Ihk libbe dick","Ich liebe dich","Drei Worte, die man selten ausspricht."],
+ [0,"Hasst tu mahl neen Oiro","Hast du mal einen Euro?","Typische Frage an Fremde."],
+ [0,"Isch fer schtähe nuhr Bahn Hoff","Ich verstehe nur Bahnhof","Redewendung: Man versteht gar nichts."],
+ [0,"Tass Lähben isst kain Ponni Hoaf","Das Leben ist kein Ponyhof","Das Leben ist nicht immer leicht."],
+ [0,"Isch trükke tia tie Tau men","Ich drücke dir die Daumen","Man wünscht jemandem Glück."],
+ [0,"Allas hatt ain Enda nuah tie Wuast hatt zwai","Alles hat ein Ende, nur die Wurst hat zwei","Bekanntes Sprichwort."],
+ [0,"Isch glaupp main Schwain pfaifft","Ich glaub, mein Schwein pfeift","Ausruf großer Überraschung."],
+ [0,"Tomah ten auff tenn Aug gen hahben","Tomaten auf den Augen haben","Man übersieht das Offensichtliche."],
+ [0,"Pä Ach vom Pech fer vohlg","Pech gehabt","Kurzer Kommentar zu Unglück."],
+ [0,"Kannst tu mia main Ruck gen kratz zen","Kannst du mir den Rücken kratzen?","Bitte um einen Gefallen am Körper."],
+ [0,"Isch hapa Hunga","Ich habe Hunger","Der Magen knurrt."],
+ [0,"Wo isst tie Twa Lette","Wo ist die Toilette?","Wichtigste Frage im Urlaub."],
+ [0,"Tohn Na wätta nochmal","Donnerwetter","Ausruf des Erstaunens."],
+ [0,"Ich haha kain Pock auff gar nix","Ich habe keinen Bock auf gar nichts","Totale Lustlosigkeit."],
+ [0,"Mir flatt tern tie Oh ren","Mir schlackern die Ohren","Man staunt über etwas Unglaubliches."],
+ [1,"Göh rüh fuarzt midboom äss","Currywurst mit Pommes","Berlins Leibgericht."],
+ [1,"Prähtsel mit Putta","Brezel mit Butter","Bayerischer Snack."],
+ [1,"Ohk toh ber fäst","Oktoberfest","Größtes Volksfest der Welt in München."],
+ [1,"Schwarz fäll da Kirsch Tohr ta","Schwarzwälder Kirschtorte","Süße Spezialität mit Sahne und Schnaps."],
+ [1,"Prandän Burg ger Tohr","Brandenburger Tor","Wahrzeichen von Berlin."],
+ [1,"Prat Furst mit Sauwa Krauth","Bratwurst mit Sauerkraut","Deftiges Gericht vom Grill."],
+ [1,"Fuhss Pall Fell Maist ta","Fußballweltmeister","Deutschland wurde es 2014 zum vierten Mal."],
+ [1,"Eihn Prohsit da Gämüht lich kait","Ein Prosit der Gemütlichkeit","Trinkspruch auf Volksfesten."],
+ [1,"Kölsch unt Karnä Fall","Kölsch und Karneval","Typisch für Köln."],
+ [1,"Oh ta Bahn ohna Tämpoh Limmit","Autobahn ohne Tempolimit","Berühmt-berüchtigtes Fahrvergnügen."],
+ [1,"Mülla Trännung","Mülltrennung","Deutsche Leidenschaft: gelb, blau, braun, schwarz."],
+ [1,"Schpeht zeh le mit Soh se","Spätzle mit Soße","Schwäbische Nudelspezialität."],
+ [1,"Neuh Schwahn Schtein","Neuschwanstein","Märchenschloss in Bayern."],
+ [1,"Dah Gruhn Ta Kost ta nix","Der Gruß ist umsonst","Man grüßt in Deutschland freundlich – oder?"],
+ [1,"Gään Seh Haut Sahla Tänzen","Gänsehaut","Man bekommt sie bei Musik oder Kälte."],
+ [1,"Sonn Taks Spah Zeer Gang","Sonntagsspaziergang","Deutsche Tradition nach dem Mittagessen."],
+ [1,"Kaffee unt Kuh chen","Kaffee und Kuchen","Nachmittagsritual."]
+];
+
+const $app = document.getElementById('app');
+const st = JSON.parse(localStorage.getItem('verschl_cfg')||'null') || {players:['Spieler 1','Spieler 2'],time:60,rounds:3,cats:[0,1]};
+let game=null, timerId=null;
+
+function save(){localStorage.setItem('verschl_cfg',JSON.stringify(st))}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();o.connect(c.destination);o.frequency.value=660;o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
+
+function home(){
+  clearInterval(timerId);
+  $app.innerHTML=`
+  <h1>VERSCHLÜSSELT</h1>
+  <p class="sub">Erkenne die versteckten Wörter!</p>
+  <div class="panel">
+    <b>Spieler</b>
+    <div id="pl"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="add" class="dark">+ Spieler</button>
+      <button id="rem" class="dark">– Spieler</button>
+    </div>
+  </div>
+  <div class="panel">
+    <b>Kategorien</b>
+    <div class="chips" id="cats" style="margin:8px 0">
+      <span class="chip" data-c="0">Allgemein</span>
+      <span class="chip" data-c="1">Deutsche Kultur</span>
+    </div>
+    <b>Zeit pro Runde</b>
+    <div class="chips" id="time" style="margin:8px 0">
+      ${[30,60,90].map(t=>`<span class="chip" data-t="${t}">${t}s</span>`).join('')}
+    </div>
+    <b>Durchgänge pro Spieler</b>
+    <div class="chips" id="rounds" style="margin:8px 0">
+      ${[1,2,3,5].map(r=>`<span class="chip" data-r="${r}">${r}</span>`).join('')}
+    </div>
+  </div>
+  <button class="big green" id="start">Spiel starten</button>
+  <button class="ghost" id="rules">Spielregeln</button>`;
+  const renderPl=()=>{
+    document.getElementById('pl').innerHTML=st.players.map((p,i)=>`<input type="text" maxlength="14" data-i="${i}" value="${esc(p)}">`).join('');
+    document.querySelectorAll('#pl input').forEach(inp=>inp.oninput=()=>{st.players[inp.dataset.i]=inp.value;save()});
+  };
+  const renderChips=()=>{
+    document.querySelectorAll('#cats .chip').forEach(c=>c.classList.toggle('on',st.cats.includes(+c.dataset.c)));
+    document.querySelectorAll('#time .chip').forEach(c=>c.classList.toggle('on',+c.dataset.t===st.time));
+    document.querySelectorAll('#rounds .chip').forEach(c=>c.classList.toggle('on',+c.dataset.r===st.rounds));
+  };
+  renderPl();renderChips();
+  document.getElementById('add').onclick=()=>{if(st.players.length<8){st.players.push('Spieler '+(st.players.length+1));save();renderPl()}};
+  document.getElementById('rem').onclick=()=>{if(st.players.length>2){st.players.pop();save();renderPl()}};
+  document.querySelectorAll('#cats .chip').forEach(c=>c.onclick=()=>{
+    const v=+c.dataset.c;
+    if(st.cats.includes(v)){if(st.cats.length>1)st.cats=st.cats.filter(x=>x!==v)}else st.cats.push(v);
+    save();renderChips()});
+  document.querySelectorAll('#time .chip').forEach(c=>c.onclick=()=>{st.time=+c.dataset.t;save();renderChips()});
+  document.querySelectorAll('#rounds .chip').forEach(c=>c.onclick=()=>{st.rounds=+c.dataset.r;save();renderChips()});
+  document.getElementById('start').onclick=start;
+  document.getElementById('rules').onclick=rules;
+}
+
+function rules(){
+  $app.innerHTML=`<h1>Spielregeln</h1>
+  <div class="panel"><ol class="rules">
+   <li>Reihum ist jeweils ein Spieler der <b>Vorleser</b>.</li>
+   <li>Auf der Karte steht ein Satz in <b>Lautschrift</b>, z. B. „Üshp ihn ainyt jod“. Er klingt vorgelesen wie ein echtes deutsches Wort oder ein Satz.</li>
+   <li>Der Vorleser liest den Text <b>laut und deutlich</b> vor, ohne die Lösung zu verraten.</li>
+   <li>Alle anderen raten gleichzeitig, was gemeint ist („Ich bin ein Idiot“).</li>
+   <li>Wer die Lösung nennt, bekommt die <b>Karte</b>; der Vorleser bekommt ebenfalls einen Punkt. Tippe auf „Gelöst“.</li>
+   <li>Zu schwer? Tippe auf <b>„Tipp“</b> (kostet nichts, aber die Lösung zählt dann nur ½ Punkt) oder <b>„Überspringen“</b>.</li>
+   <li>Ist die Zeit um, ist der nächste Spieler dran. Nach den eingestellten Durchgängen gewinnt, wer die meisten Punkte hat.</li>
+  </ol></div>
+  <button class="big" id="back">Zurück</button>`;
+  document.getElementById('back').onclick=home;
+}
+
+function start(){
+  const names=st.players.map((p,i)=>p.trim()||('Spieler '+(i+1)));
+  const pool=shuffle(CARDS.filter(c=>st.cats.includes(c[0])));
+  game={names,scores:names.map(()=>0),turn:0,totalTurns:names.length*st.rounds,pool,idx:0,cards:names.map(()=>0)};
+  intro();
+}
+
+function nextCard(){
+  if(game.idx>=game.pool.length){game.pool=shuffle(game.pool);game.idx=0}
+  return game.pool[game.idx++];
+}
+
+function intro(){
+  const p=game.turn%game.names.length;
+  $app.innerHTML=`<div class="spacer"></div>
+   <h2>${esc(game.names[p])} ist Vorleser</h2>
+   <p class="sub">Runde ${Math.floor(game.turn/game.names.length)+1} von ${st.rounds}<br>Reiche das Handy so, dass nur der Vorleser die Lösung sieht.</p>
+   <button class="big green" id="go">Los! (${st.time}s)</button>
+   <div class="spacer"></div>
+   <button class="ghost" id="quit">Spiel beenden</button>`;
+  document.getElementById('go').onclick=()=>play(p);
+  document.getElementById('quit').onclick=home;
+}
+
+function play(p){
+  let left=st.time,card=nextCard(),revealed=false,hint=false,ended=false;
+  const draw=()=>{
+    $app.innerHTML=`
+     <div class="who">${esc(game.names[p])} liest vor · ${game.cards[p]} Karten</div>
+     <div class="timer" id="t">${left}</div>
+     <div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>
+     <div class="card cat${card[0]} ${revealed?'solved':''}">
+       ${revealed?`<div>${esc(card[2])}</div>`:esc(card[1])}
+       ${hint||revealed?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
+     </div>
+     <div class="spacer"></div>
+     ${revealed?`<button class="big" id="next">Nächste Karte</button>`:`
+       <div class="row"><button id="hint" class="dark">Tipp</button><button id="skip" class="dark">Überspringen</button></div>
+       <button class="big green" id="ok">Gelöst ✓</button>`}`;
+    if(revealed){document.getElementById('next').onclick=()=>{card=nextCard();revealed=false;hint=false;draw()}}
+    else{
+      document.getElementById('hint').onclick=()=>{hint=true;draw()};
+      document.getElementById('skip').onclick=()=>{card=nextCard();hint=false;draw()};
+      document.getElementById('ok').onclick=()=>{
+        const pts=hint?0.5:1;
+        game.scores[p]+=pts;game.cards[p]++;
+        // Raten: den Punkt bekommt der Vorleser; Rater wählen wir nicht einzeln aus.
+        revealed=true;draw();
+      };
+    }
+  };
+  draw();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    left--;
+    const t=document.getElementById('t'),b=document.getElementById('b');
+    if(t)t.textContent=Math.max(left,0);
+    if(b)b.style.width=Math.max(left,0)/st.time*100+'%';
+    if(left<=0&&!ended){ended=true;clearInterval(timerId);beep();setTimeout(endTurn,400)}
+  },1000);
+}
+
+function endTurn(){
+  game.turn++;
+  if(game.turn>=game.totalTurns)return finish();
+  const rows=game.names.map((n,i)=>`<div class="score"><span>${esc(n)}</span><b>${game.scores[i]}</b></div>`).join('');
+  $app.innerHTML=`<h2>Zeit abgelaufen!</h2><div class="panel">${rows}</div>
+   <div class="spacer"></div><button class="big green" id="n">Weiter</button>`;
+  document.getElementById('n').onclick=intro;
+}
+
+function finish(){
+  const max=Math.max(...game.scores);
+  const winners=game.names.filter((_,i)=>game.scores[i]===max);
+  const order=game.names.map((n,i)=>[n,game.scores[i]]).sort((a,b)=>b[1]-a[1]);
+  $app.innerHTML=`<h1>🏆 ${winners.map(esc).join(' & ')}</h1>
+   <p class="sub">${winners.length>1?'haben':'hat'} gewonnen!</p>
+   <div class="panel">${order.map(([n,s])=>`<div class="score"><span>${esc(n)}</span><b>${s}</b></div>`).join('')}</div>
+   <div class="spacer"></div>
+   <button class="big green" id="again">Nochmal spielen</button>
+   <button class="ghost" id="h">Hauptmenü</button>`;
+  document.getElementById('again').onclick=start;
+  document.getElementById('h').onclick=home;
+}
+
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

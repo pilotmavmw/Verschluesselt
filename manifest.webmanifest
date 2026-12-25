@@ -1,0 +1,11 @@
+{
+  "name": "Verschlüsselt",
+  "short_name": "Verschlüsselt",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d32f45",
+  "theme_color": "#d32f45",
+  "lang": "de",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
