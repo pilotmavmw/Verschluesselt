@@ -31,6 +31,7 @@ input[type=text]{width:100%;font:inherit;padding:12px;border-radius:10px;border:
 .chip.on{background:#d32f45;color:#fff}
 .card{background:#d32f45;border:4px solid #fff;border-radius:22px;padding:28px 18px;text-align:center;font-size:2rem;font-weight:800;line-height:1.25;min-height:230px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35);margin:14px 0;word-break:break-word}
 .card.cat1{background:#e8a33d}
+.card.cat2{background:#7b3fc4}
 .card.solved{background:#fff;color:#d32f45;flex-direction:column}
 .card .tip{font-size:1rem;font-weight:600;margin-top:14px;color:#555}
 .timer{font-size:3rem;font-weight:900;text-align:center}
@@ -82,11 +83,52 @@ const CARDS = [
  [1,"Dah Gruhn Ta Kost ta nix","Der Gruß ist umsonst","Man grüßt in Deutschland freundlich – oder?"],
  [1,"Gään Seh Haut Sahla Tänzen","Gänsehaut","Man bekommt sie bei Musik oder Kälte."],
  [1,"Sonn Taks Spah Zeer Gang","Sonntagsspaziergang","Deutsche Tradition nach dem Mittagessen."],
- [1,"Kaffee unt Kuh chen","Kaffee und Kuchen","Nachmittagsritual."]
+ [1,"Kaffee unt Kuh chen","Kaffee und Kuchen","Nachmittagsritual."],
+ [0,"Ihk binn tod mühde","Ich bin todmüde","Man will nur noch ins Bett."],
+ [0,"Tass Wät ta isst haute Schöön","Das Wetter ist heute schön","Smalltalk-Klassiker."],
+ [0,"Kann ihk Pah ren mit Kahr te","Kann ich mit Karte zahlen?","Frage an der Kasse."],
+ [0,"Ihk wihl nuah mahl kurtz Schlah fen","Ich will nur mal kurz schlafen","Meist wird es dann viel länger."],
+ [0,"Tihs ist jetst nit tain Ärnst","Das ist jetzt nicht dein Ernst","Ungläubige Reaktion."],
+ [0,"Lasss unz Piht sa Peställ en","Lass uns Pizza bestellen","Rettung bei Kochfaulheit."],
+ [0,"Ihk fa Gäss immer main Pass Wort","Ich vergesse immer mein Passwort","Ärger am Computer."],
+ [0,"Gutten Abent mitt Ein ander","Guten Abend miteinander","Begrüßung am Abend."],
+ [0,"Tihs mahl wie späht isst ess","Sag mal, wie spät ist es?","Frage nach der Uhrzeit."],
+ [0,"Wihr Seh en uns Mor gen","Wir sehen uns morgen","Abschiedsformel."],
+ [1,"Päh Ahm Wih Foh ta Ahr","BMW Fahrer","Typisches Klischee im Straßenverkehr."],
+ [1,"Gähmut lich Känn Feh Fräund Schaft","Gemütliche Kaffeefreundschaft","Nachmittagsrunde mit Freunden."],
+ [1,"Wühr zeh Brod Wust","Würzige Bratwurst","Auf dem Weihnachtsmarkt oft zu haben."],
+ [1,"Gluh Wain auff tehm Weih nachts Markt","Glühwein auf dem Weihnachtsmarkt","Wärmt im Winter."],
+ [1,"Pünkt lich keit isst ain Tu Gänd","Pünktlichkeit ist eine Tugend","Typisch deutsche Eigenschaft."],
+ [1,"Tie Mauh ä Fahl","Der Mauerfall","Historisches Ereignis 1989."],
+ [1,"Fräu Ta Stag Fei A Abbent","Feierabend","Das Beste am Arbeitstag."],
+ [1,"Roh Ta Grüt ze mit Waih nach ten","Rote Grütze mit Vanillesoße","Norddeutsches Dessert."],
+ [2,"Main Hamm sta hatt Lih bes Kumma","Mein Hamster hat Liebeskummer","Kleines Haustier, großes Drama."],
+ [2,"Mai ne Oh ma färt imm Hüh na Schtall Moh ta Rat","Meine Oma fährt im Hühnerstall Motorrad","Bekanntes Lied mit absurdem Text."],
+ [2,"Ihk Happ Kopf Schmär tsen fomm Nihcht Stuhn","Ich habe Kopfschmerzen vom Nichtstun","Ausrede für das Sofa."],
+ [2,"Tie Kuh macht Muh unt Ihk mach Gahr nix","Die Kuh macht Muh und ich mache gar nichts","Faulheit auf dem Bauernhof."],
+ [2,"Voh isst main Hän Dih","Wo ist mein Handy?","Man hält es meist in der Hand."],
+ [2,"Ihk Binn Eihn Bär Lih Na","Ich bin ein Berliner","Berühmtes Zitat, aber auch ein Gebäck."],
+ [2,"Mai ne Soh Kken hahb en Löh Cha","Meine Socken haben Löcher","Peinlich beim Schuhe-Ausziehen."],
+ [2,"Ihk Ess ä Kai nen Brock Koh Lih","Ich esse keinen Brokkoli","Kinder-Klassiker am Tisch."],
+ [2,"Tahs Wihs Kih Hatt Mih Ras Pih Ert","Das Wifi hat mich verraten","Modernes Drama: kein Empfang."],
+ [2,"Mein Nahch Bahr Spihlt Tuh Ba Um Drei","Mein Nachbar spielt Tuba um drei","Schlafstörung inklusive."],
+ [2,"Ihk Hahb Kain Plahn Ah Ber Ihk Plah Nehr Tahs","Ich habe keinen Plan, aber ich plane das","Typische Büro-Ausrede."],
+ [2,"Mai Ne Ah Nah Nahs Fehr Folgt Mihk","Meine Ananas verfolgt mich","Verrückte Obst-Geschichte."],
+ [2,"Hah Loh Ihk Bihn Dah Pah Pah Gai","Hallo, ich bin der Papagei","Vogel am Telefon."],
+ [2,"Mih Ah Sakt Dah Pfeff Fah Streu Ah Nain","Mir sagt der Pfefferstreuer: Nein","Gewürze mit Meinung."],
+ [2,"Ihk Hahb Ahn Gihst Fohr Mai Nem Wih Fih","Ich habe Angst vor meinem WLAN","Modernes Drama: kein Empfang."],
+ [2,"Ihk Pinn Tsoh Fehl Tick","Ich bin so fett dick","Ehrliche Selbsteinschätzung nach Weihnachten."],
+ [2,"Mihr Isst Spei Üebel Vohr Lah Ter","Mir ist speiübel vor Lachen","Wenn der Witz zu gut war."],
+ [2,"Tahs Ess Ehn Tah Hatt Kain Ahn Tung","Das Entchen hat keine Ahnung","Ahnungslose Ente."],
+ [2,"Ihk Bihn Zoh Fahl Tass Ihk Ah Ahm Mahrk","Ich bin so faul, dass ich atme","Der Gipfel der Faulheit."],
+ [2,"Wehr Lih Tahn Hatt Tah Shah Ah Hohn","Wer liegt, hat den Schaden","Abgewandeltes Sprichwort."],
+ [2,"Ihk Lih Beh Pih Tsah Mit Ah Nah Nahs","Ich liebe Pizza mit Ananas","Heiß umstrittener Belag."],
+ [2,"Ihk Zingah Unter Tah Du Sheh","Ich singe unter der Dusche","Hobby mit schönem Hall."],
+ [2,"Tah Sohn Tahg Ihst Mihr Tsu Fihl","Der Sonntag ist mir zu viel","Das Wochenende ist zu kurz."]
 ];
 
 const $app = document.getElementById('app');
-const st = JSON.parse(localStorage.getItem('verschl_cfg')||'null') || {players:['Spieler 1','Spieler 2'],time:60,rounds:3,cats:[0,1]};
+const st = JSON.parse(localStorage.getItem('verschl_cfg')||'null') || {players:['Spieler 1','Spieler 2'],time:60,rounds:3,cats:[0,1,2]};
 let game=null, timerId=null;
 
 function save(){localStorage.setItem('verschl_cfg',JSON.stringify(st))}
@@ -112,6 +154,7 @@ function home(){
     <div class="chips" id="cats" style="margin:8px 0">
       <span class="chip" data-c="0">Allgemein</span>
       <span class="chip" data-c="1">Deutsche Kultur</span>
+      <span class="chip" data-c="2">Lustig</span>
     </div>
     <b>Zeit pro Runde</b>
     <div class="chips" id="time" style="margin:8px 0">
@@ -178,6 +221,7 @@ function intro(){
   $app.innerHTML=`<div class="spacer"></div>
    <h2>${esc(game.names[p])} ist Präsentator</h2>
    <p class="sub">Runde ${Math.floor(game.turn/game.names.length)+1} von ${st.rounds}<br>Der Präsentator hält das Handy so, dass die anderen die Karte sehen.</p>
+   <div class="panel">${game.names.map((n,i)=>`<div class="score"><span>${esc(n)}</span><b>${game.scores[i]}</b></div>`).join('')}</div>
    <button class="big green" id="go">Los! (${st.time}s)</button>
    <div class="spacer"></div>
    <button class="ghost" id="quit">Spiel beenden</button>`;
@@ -190,7 +234,8 @@ function play(p){
   const draw=()=>{
     const others=game.names.map((n,i)=>[n,i]).filter(x=>x[1]!==p);
     $app.innerHTML=`
-     <div class="who">${esc(game.names[p])} präsentiert · ${game.cards[p]} Karten gelöst</div>
+     <div class="who">${esc(game.names[p])} präsentiert</div>
+     <div class="small">${game.names.map((n,i)=>esc(n)+': '+game.scores[i]).join(' · ')}</div>
      <div class="timer" id="t">${left}</div>
      <div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>
      <div class="card cat${card[0]} ${showSol?'solved':''}">
