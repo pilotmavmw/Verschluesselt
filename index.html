@@ -127,8 +127,71 @@ const CARDS = [
  [2,"Tah Sohn Tahg Ihst Mihr Tsu Fihl","Der Sonntag ist mir zu viel","Das Wochenende ist zu kurz."]
 ];
 
+// Level 2 = mittel, Level 3 = schwer (bestehende Karten sind Level 1 = leicht)
+const EXTRA = [
+ [0,"Hasstu Kaffeh Dohrst Haut Ä","Hast du Kaffeedurst heute?","Frage am Morgen.",2],
+ [0,"Wihr Sinndt Schonn Wihda Imm Schtau","Wir sind schon wieder im Stau","Ärger auf der Autobahn.",2],
+ [0,"Hilfä Ihk Happ Allez Fer Gessen","Hilfe, ich habe alles vergessen","Panik beim Verlassen des Hauses.",2],
+ [0,"Tuh Bisst Zuh Schpäht Gäh Kommen","Du bist zu spät gekommen","Vorwurf an Verspätete.",2],
+ [0,"Ihk Mähchte Eihn Pah Dingk Besch Tellen","Ich möchte ein paar Dinge bestellen","Beim Online-Shopping.",2],
+ [0,"Voh Wihlsst Tuh Ahm Wohchen Ent Hihn","Wo willst du am Wochenende hin?","Frage nach Plänen.",2],
+ [0,"Währ Ahsstet Därr Rohstät","Wer rastet, der rostet","Sprichwort über Bewegung.",3],
+ [0,"Hunn Dih Dih Bälln Beuss Senn Nischt","Hunde, die bellen, beißen nicht","Sprichwort über laute Drohungen.",3],
+ [0,"Währ Zuh Späht Kohmt Bih Strahft Tass Lähben","Wer zu spät kommt, den bestraft das Leben","Gorbatschow zugeschrieben.",3],
+ [1,"Ahm Sonnt Täg Gibt Äss Hauss Ge Machte Nuh Dähln","Am Sonntag gibt es hausgemachte Nudeln","Familientradition.",2],
+ [1,"Pfeff Fah Minz Tee Mitt Kohh Nigg","Pfefferminztee mit Honig","Hausmittel gegen Erkältung.",2],
+ [1,"Ahlt Bah Yarn Uhnt Mühn Schnä Maih Ah","Altbayern und München","Region und Stadt im Süden.",2],
+ [1,"Känn Schtu Dah Ohschn Phäst","Kannst du Oktoberfest?","Frage zum Volksfest.",2],
+ [1,"Tehr Rhai Nn Ihst Ihm Ahllgoy Nicht","Der Rhein ist im Allgäu nicht","Geografisches Rätsel.",2],
+ [1,"Sie Sahng Ih Hahn Zähl Ünnd Gräh Tel","Hänsel und Gretel","Märchen der Brüder Grimm.",3],
+ [1,"Ruh Pents Ell Schtilz Schehn","Rumpelstilzchen","Märchenfigur, die Gold spinnt.",3],
+ [1,"Hahmm Bur Ger Hahfn Gäh Bugg Tsch Tahg","Hamburger Hafengeburtstag","Großes Fest im Norden.",3],
+ [2,"Tah Hamm Sta Ihst Tihn Ah Ah Tsih Gonn Tsih","Der Hamster ist ein Egoist","Kleines Tier, große Persönlichkeit.",2],
+ [2,"Tihs Sou Pah Wahr Tsoh Hhaiss Tass Ihk Ahlläs Fahr Brann Nt","Die Suppe war so heiß, dass ich alles verbrannt","Fehlgriff in der Küche.",2],
+ [2,"Mein Ruhk Zhak Hatt Hungä","Mein Rucksack hat Hunger","Ein hungriger Begleiter.",2],
+ [2,"Ihk Wähhr Gährn Ein Poh Nih Wann Ihk Könnt","Ich wäre gern ein Pony, wenn ich könnte","Kinderwunsch.",2],
+ [2,"Tihs Wahschmah Schih Näh Ihst Tzah Tsih Ahm Fehl Schtah Lahn","Die Waschmaschine ist ein Pferdestall","Absurdes Haushaltsbild.",2],
+ [2,"Wähnn Ihk Fligg Ken Könnt Währ Ihk Schon Lähnkst Dohrt","Wenn ich fliegen könnte, wäre ich schon längst dort","Sehnsuchts-Spruch.",2],
+ [2,"Mein Gold Fihsh Hhatt Tsohl Fehl Ah Mah Zohn Pak Ähtt","Mein Goldfisch hat ein Amazon-Paket","Haustier mit Online-Konto.",3],
+ [2,"Ihk Pinn Zoh Mühd Tass Ihk Ah Mih Ah Bett Tsaicht","Ich bin so müde, dass ich im Bett zeichne","Müdigkeit auf höchstem Niveau.",3],
+ [2,"Mein Kah Nin Kohkt Phähr Fehkt Pah Stah","Mein Kaninchen kocht perfekte Pasta","Haustier mit Kochtalent.",3],
+ [0,"Jäh mandä mmai ne nnbär ren naufb indd en","Jemandem einen Bären aufbinden","Jemanden anschwindeln.",3],
+ [0,"Tah lihkt dehr hu nntbe hgr ahbn","Da liegt der Hund begraben","Hier ist der Kern des Problems.",3],
+ [0,"Wih aineh lehf an ntimm por rtsel lahn la hden","Wie ein Elefant im Porzellanladen","Ungeschicktes, plumpes Auftreten.",3],
+ [0,"Tih katts äimm za ckkau fen n","Die Katze im Sack kaufen","Etwas ungeprüft erwerben.",3],
+ [0,"Zwe iflih genm it taina hkl appah schl ah gen","Zwei Fliegen mit einer Klappe schlagen","Zwei Ziele auf einmal erreichen.",3],
+ [0,"Den nwalt fohr la uterb ois menni chse hn","Den Wald vor lauter Bäumen nicht sehen","Man erkennt das Offensichtliche nicht.",3],
+ [0,"Ihk fehrs chte ht ihweh ltn ichmä hr","Ich verstehe die Welt nicht mehr","Totale Verwirrung.",3],
+ [1,"Roh tkäpp chen nu ntdeh rbö hsahw olf","Rotkäppchen und der böse Wolf","Märchen der Brüder Grimm.",3],
+ [1,"Wai nacht smar kt mittl ehb kuche n","Weihnachtsmarkt mit Lebkuchen","Winterliche Tradition.",3],
+ [1,"Sch wähbi sche hk ehrwo hch e","Schwäbische Kehrwoche","Putzpflicht im Treppenhaus.",3],
+ [1,"Bär lihne rköh ri wurst buh deh","Berliner Currywurstbude","Imbiss in der Hauptstadt.",3],
+ [1,"Noi jahrs konz är tinnw ihn","Neujahrskonzert in Wien","Musikalischer Jahresauftakt.",3],
+ [1,"Bun desli hgah ta hbell eh","Bundesligatabelle","Fußball: Wer steht oben?",3],
+ [2,"Mai nschä ffih st einka ckt uss","Mein Chef ist ein Kaktus","Stachelig im Büro.",3],
+ [2,"Ihk hahbe schn up ffeni mmb auchn ahbe ll","Ich habe Schnupfen im Bauchnabel","Merkwürdige Erkältung.",3],
+ [2,"Teh rping wihn tr ägtpa nnt offel n","Der Pinguin trägt Pantoffeln","Warme Füße am Südpol.",3],
+ [2,"Mai ntohs tärh at lihbe sku hmer","Mein Toaster hat Liebeskummer","Das Frühstück ist traurig.",3],
+ [2,"Tih gihra ffet ri nktka ppu htsch ihno","Die Giraffe trinkt Cappuccino","Langer Hals, lange Pause.",3],
+ [2,"Ihk tants emit tm ainem sta ubsau ger","Ich tanze mit meinem Staubsauger","Hausarbeit mit Rhythmus.",3],
+ [0,"Jähman Dämmai Nennbär Rennauf Bindden","Jemandem einen Bären aufbinden","Jemanden anschwindeln.",2],
+ [0,"Wihain Ehleh Fanntimm Porrtsell Ahnlah Den","Wie ein Elefant im Porzellanladen","Ungeschicktes, plumpes Auftreten.",2],
+ [0,"Zweiflih Genmitt Ainah Klappah Schlahgen","Zwei Fliegen mit einer Klappe schlagen","Zwei Ziele auf einmal erreichen.",2],
+ [0,"Ihkfehr Schtehtih Wehltnich Mähr","Ich verstehe die Welt nicht mehr","Totale Verwirrung.",2],
+ [1,"Wainachts Marktmitt Lehbku Chen","Weihnachtsmarkt mit Lebkuchen","Winterliche Tradition.",2],
+ [1,"Bärlih Nerköh Riwurst Buhdeh","Berliner Currywurstbude","Imbiss in der Hauptstadt.",2],
+ [1,"Bundes Lihgah Tahbelleh","Bundesligatabelle","Fußball: Wer steht oben?",2],
+ [2,"Ihkhah Beschnupf Fenimm Bauchnah Bell","Ich habe Schnupfen im Bauchnabel","Merkwürdige Erkältung.",2],
+ [2,"Maintoh Stärhat Lihbes Kuhmer","Mein Toaster hat Liebeskummer","Das Frühstück ist traurig.",2],
+ [2,"Ihktan Tsemitt Mainem Staubsau Ger","Ich tanze mit meinem Staubsauger","Hausarbeit mit Rhythmus.",2]
+];
+CARDS.push(...EXTRA);
+CARDS.forEach(c=>{if(!c[4])c[4]=1});
+
+
+
 const $app = document.getElementById('app');
-const st = JSON.parse(localStorage.getItem('verschl_cfg')||'null') || {players:['Spieler 1','Spieler 2'],time:60,rounds:3,cats:[0,1,2]};
+const st = Object.assign({players:['Spieler 1','Spieler 2'],time:60,rounds:3,cats:[0,1,2],levels:[1,2,3]},JSON.parse(localStorage.getItem('verschl_cfg')||'null')||{});
 let game=null, timerId=null;
 
 function save(){localStorage.setItem('verschl_cfg',JSON.stringify(st))}
@@ -156,6 +219,12 @@ function home(){
       <span class="chip" data-c="1">Deutsche Kultur</span>
       <span class="chip" data-c="2">Lustig</span>
     </div>
+    <b>Schwierigkeit</b>
+    <div class="chips" id="levels" style="margin:8px 0">
+      <span class="chip" data-l="1">Leicht</span>
+      <span class="chip" data-l="2">Mittel</span>
+      <span class="chip" data-l="3">Schwer</span>
+    </div>
     <b>Zeit pro Runde</b>
     <div class="chips" id="time" style="margin:8px 0">
       ${[30,60,90].map(t=>`<span class="chip" data-t="${t}">${t}s</span>`).join('')}
@@ -173,6 +242,7 @@ function home(){
   };
   const renderChips=()=>{
     document.querySelectorAll('#cats .chip').forEach(c=>c.classList.toggle('on',st.cats.includes(+c.dataset.c)));
+    document.querySelectorAll('#levels .chip').forEach(c=>c.classList.toggle('on',st.levels.includes(+c.dataset.l)));
     document.querySelectorAll('#time .chip').forEach(c=>c.classList.toggle('on',+c.dataset.t===st.time));
     document.querySelectorAll('#rounds .chip').forEach(c=>c.classList.toggle('on',+c.dataset.r===st.rounds));
   };
@@ -182,6 +252,10 @@ function home(){
   document.querySelectorAll('#cats .chip').forEach(c=>c.onclick=()=>{
     const v=+c.dataset.c;
     if(st.cats.includes(v)){if(st.cats.length>1)st.cats=st.cats.filter(x=>x!==v)}else st.cats.push(v);
+    save();renderChips()});
+  document.querySelectorAll('#levels .chip').forEach(c=>c.onclick=()=>{
+    const v=+c.dataset.l;
+    if(st.levels.includes(v)){if(st.levels.length>1)st.levels=st.levels.filter(x=>x!==v)}else st.levels.push(v);
     save();renderChips()});
   document.querySelectorAll('#time .chip').forEach(c=>c.onclick=()=>{st.time=+c.dataset.t;save();renderChips()});
   document.querySelectorAll('#rounds .chip').forEach(c=>c.onclick=()=>{st.rounds=+c.dataset.r;save();renderChips()});
@@ -206,7 +280,8 @@ function rules(){
 
 function start(){
   const names=st.players.map((p,i)=>p.trim()||('Spieler '+(i+1)));
-  const pool=shuffle(CARDS.filter(c=>st.cats.includes(c[0])));
+  const pool=shuffle(CARDS.filter(c=>st.cats.includes(c[0])&&st.levels.includes(c[4])));
+  if(!pool.length){alert('Für diese Auswahl gibt es keine Karten. Bitte Kategorie oder Schwierigkeit ändern.');return}
   game={names,scores:names.map(()=>0),turn:0,totalTurns:names.length*st.rounds,pool,idx:0,cards:names.map(()=>0)};
   intro();
 }
