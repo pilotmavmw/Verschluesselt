@@ -153,7 +153,7 @@ function rules(){
    <li>Der Präsentator hält das Handy so, dass die anderen die Karte sehen. Auf ihr steht ein Satz in <b>Lautschrift</b>, z. B. „Üshp ihn ainyt jod“. Vorgelesen klingt er wie ein echter deutscher Satz.</li>
    <li>Die Rätselnden lesen den Text laut und raten, was gemeint ist („Ich bin ein Idiot“).</li>
    <li>Mit den Buttons kann der Präsentator die <b>Lösung</b> und den <b>Tipp</b> ein- und wieder ausblenden, zum Beispiel um zu prüfen oder zu helfen.</li>
-   <li>Wurde die Karte gelöst, tippt der Präsentator auf <b>„Gelöst“</b> und wählt den Spieler, der es erraten hat. Dieser erhält die Karte (1 Punkt).</li>
+   <li>Wurde die Karte gelöst, tippt der Präsentator auf <b>„Gelöst“</b> und wählt den Spieler, der es erraten hat. Dieser erhält die Karte (1 Punkt, mit eingeblendetem Tipp nur ½ Punkt).</li>
    <li>Zu schwer? Mit <b>„Überspringen“</b> kommt die nächste Karte.</li>
    <li>Ist die Zeit um, ist der nächste Spieler Präsentator. Nach den eingestellten Durchgängen gewinnt, wer die meisten Karten hat.</li>
   </ol></div>
@@ -186,7 +186,7 @@ function intro(){
 }
 
 function play(p){
-  let left=st.time,card=nextCard(),showSol=false,showTip=false,picking=false,ended=false;
+  let left=st.time,card=nextCard(),showSol=false,showTip=false,tipUsed=false,picking=false,ended=false;
   const draw=()=>{
     const others=game.names.map((n,i)=>[n,i]).filter(x=>x[1]!==p);
     $app.innerHTML=`
@@ -212,14 +212,14 @@ function play(p){
     if(picking){
       document.querySelectorAll('button[data-i]').forEach(btn=>btn.onclick=()=>{
         const i=+btn.dataset.i;
-        game.scores[i]++;game.cards[i]++;
-        card=nextCard();showSol=false;showTip=false;picking=false;draw();
+        game.scores[i]+=tipUsed?0.5:1;game.cards[i]++;
+        card=nextCard();showSol=false;showTip=false;tipUsed=false;picking=false;draw();
       });
       document.getElementById('cancel').onclick=()=>{picking=false;draw()};
     }else{
       document.getElementById('sol').onclick=()=>{showSol=!showSol;draw()};
-      document.getElementById('tip').onclick=()=>{showTip=!showTip;draw()};
-      document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;draw()};
+      document.getElementById('tip').onclick=()=>{showTip=!showTip;if(showTip)tipUsed=true;draw()};
+      document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;tipUsed=false;draw()};
       document.getElementById('ok').onclick=()=>{picking=true;draw()};
     }
   };
