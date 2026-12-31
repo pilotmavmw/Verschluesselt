@@ -468,12 +468,12 @@ function play(p){
         result={name:game.names[i],pts};picking=false;draw();
         resTimer=setTimeout(advance,2500);
       });
-      document.getElementById('cancel').onclick=()=>{picking=false;draw()};
+      document.getElementById('cancel').onclick=()=>{picking=false;showSol=false;draw()};
     }else{
       document.getElementById('sol').onclick=()=>{showSol=!showSol;draw()};
       document.getElementById('tip').onclick=()=>{showTip=!showTip;if(showTip)tipUsed=true;draw()};
       document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;tipUsed=false;draw()};
-      document.getElementById('ok').onclick=()=>{picking=true;draw()};
+      document.getElementById('ok').onclick=()=>{picking=true;showSol=true;draw()};
       const et=document.getElementById('endturn');
       if(et)et.onclick=()=>{ended=true;clearTimeout(resTimer);clearInterval(timerId);endTurn()};
     }
