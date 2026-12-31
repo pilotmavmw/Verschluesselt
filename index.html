@@ -323,6 +323,7 @@ function home(){
     <b>Zeit pro Runde</b>
     <div class="chips" id="time" style="margin:8px 0">
       ${[30,60,90].map(t=>`<span class="chip" data-t="${t}">${t}s</span>`).join('')}
+      <span class="chip" data-t="0">Ohne Limit</span>
     </div>
     <b>Durchgänge pro Spieler (als Präsentator)</b>
     <div class="chips" id="rounds" style="margin:8px 0">
@@ -392,7 +393,7 @@ function intro(){
    <h2>${esc(game.names[p])} ist Präsentator</h2>
    <p class="sub">Runde ${Math.floor(game.turn/game.names.length)+1} von ${st.rounds}<br>Der Präsentator hält das Handy so, dass die anderen die Karte sehen.</p>
    <div class="panel">${game.names.map((n,i)=>`<div class="score"><span>${esc(n)}</span><b>${game.scores[i]}</b></div>`).join('')}</div>
-   <button class="big green" id="go">Los! (${st.time}s)</button>
+   <button class="big green" id="go">Los!${st.time?` (${st.time}s)`:''}</button>
    <div class="spacer"></div>
    <button class="ghost" id="quit">Spiel beenden</button>`;
   document.getElementById('go').onclick=()=>play(p);
@@ -406,8 +407,8 @@ function play(p){
     $app.innerHTML=`
      <div class="who">${esc(game.names[p])} präsentiert</div>
      <div class="small">${game.names.map((n,i)=>esc(n)+': '+game.scores[i]).join(' · ')}</div>
-     <div class="timer" id="t">${left}</div>
-     <div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>
+     <div class="timer" id="t">${st.time?left:'∞'}</div>
+     ${st.time?`<div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>`:''}
      <div class="card cat${card[0]} ${showSol?'solved':''}">
        <div>${esc(showSol?card[2]:card[1])}</div>
        ${showTip?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
@@ -423,7 +424,8 @@ function play(p){
        <div class="row" style="margin-top:10px">
          <button id="skip" class="dark">Überspringen</button>
          <button id="ok" class="green" style="background:#2e7d32;color:#fff">Gelöst ✓</button>
-       </div>`}`;
+       </div>
+       ${st.time?'':'<button class="ghost" id="endturn">Runde beenden</button>'}`}`;
     if(picking){
       document.querySelectorAll('button[data-i]').forEach(btn=>btn.onclick=()=>{
         const i=+btn.dataset.i;
@@ -436,10 +438,13 @@ function play(p){
       document.getElementById('tip').onclick=()=>{showTip=!showTip;if(showTip)tipUsed=true;draw()};
       document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;tipUsed=false;draw()};
       document.getElementById('ok').onclick=()=>{picking=true;draw()};
+      const et=document.getElementById('endturn');
+      if(et)et.onclick=()=>{ended=true;clearInterval(timerId);endTurn()};
     }
   };
   draw();
   clearInterval(timerId);
+  if(!st.time)return;
   timerId=setInterval(()=>{
     left--;
     const t=document.getElementById('t'),b=document.getElementById('b');
