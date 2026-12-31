@@ -448,7 +448,7 @@ function play(p){
      <div class="spacer"></div>
      ${result?`<button class="big" id="nextc">Nächste Karte</button>`:picking?`<h2>Wer hat gelöst?</h2>
        ${others.map(([n,i])=>`<button class="big" data-i="${i}">${esc(n)}</button>`).join('')}
-       <button class="ghost" id="cancel">Abbrechen</button>`:`
+       <button class="big dark" id="cancel">Doch nicht gelöst – weiter raten</button>`:`
        <div class="row">
          <button id="sol" class="dark">${showSol?'Lösung ausblenden':'Lösung zeigen'}</button>
          <button id="tip" class="dark">${showTip?'Tipp ausblenden':'Tipp zeigen'}</button>
