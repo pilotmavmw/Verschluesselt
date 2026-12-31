@@ -429,7 +429,11 @@ function intro(){
 }
 
 function play(p){
-  let left=st.time,card=nextCard(),showSol=false,showTip=false,tipUsed=false,picking=false,ended=false;
+  let left=st.time,card=nextCard(),showSol=false,showTip=false,tipUsed=false,picking=false,ended=false,result=null,resTimer=null;
+  const advance=()=>{
+    if(!result)return;
+    clearTimeout(resTimer);result=null;card=nextCard();showSol=false;showTip=false;tipUsed=false;draw();
+  };
   const draw=()=>{
     const others=game.names.map((n,i)=>[n,i]).filter(x=>x[1]!==p);
     $app.innerHTML=`
@@ -437,12 +441,12 @@ function play(p){
      <div class="small">${game.names.map((n,i)=>esc(n)+': '+game.scores[i]).join(' · ')}</div>
      <div class="timer" id="t">${st.time?left:'∞'}</div>
      ${st.time?`<div class="bar"><i id="b" style="width:${left/st.time*100}%"></i></div>`:''}
-     <div class="card cat${card[0]} ${showSol?'solved':''}">
-       <div>${esc(showSol?card[2]:card[1])}</div>
-       ${showTip?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
+     <div class="card cat${card[0]} ${showSol||result?'solved':''}">
+       <div>${esc(showSol||result?card[2]:card[1])}</div>
+       ${result?`<div class="tip">✓ ${esc(result.name)} bekommt ${result.pts} ${result.pts===1?'Punkt':'Punkte'}</div>`:showTip?`<div class="tip">Tipp: ${esc(card[3])}</div>`:''}
      </div>
      <div class="spacer"></div>
-     ${picking?`<h2>Wer hat gelöst?</h2>
+     ${result?`<button class="big" id="nextc">Nächste Karte</button>`:picking?`<h2>Wer hat gelöst?</h2>
        ${others.map(([n,i])=>`<button class="big" data-i="${i}">${esc(n)}</button>`).join('')}
        <button class="ghost" id="cancel">Abbrechen</button>`:`
        <div class="row">
@@ -454,11 +458,15 @@ function play(p){
          <button id="ok" class="green" style="background:#2e7d32;color:#fff">Gelöst ✓</button>
        </div>
        ${st.time?'':'<button class="ghost" id="endturn">Runde beenden</button>'}`}`;
-    if(picking){
+    if(result){
+      document.getElementById('nextc').onclick=advance;
+    }else if(picking){
       document.querySelectorAll('button[data-i]').forEach(btn=>btn.onclick=()=>{
         const i=+btn.dataset.i;
-        game.scores[i]+=tipUsed?0.5:1;game.cards[i]++;
-        card=nextCard();showSol=false;showTip=false;tipUsed=false;picking=false;draw();
+        const pts=tipUsed?0.5:1;
+        game.scores[i]+=pts;game.cards[i]++;
+        result={name:game.names[i],pts};picking=false;draw();
+        resTimer=setTimeout(advance,2500);
       });
       document.getElementById('cancel').onclick=()=>{picking=false;draw()};
     }else{
@@ -467,7 +475,7 @@ function play(p){
       document.getElementById('skip').onclick=()=>{card=nextCard();showSol=false;showTip=false;tipUsed=false;draw()};
       document.getElementById('ok').onclick=()=>{picking=true;draw()};
       const et=document.getElementById('endturn');
-      if(et)et.onclick=()=>{ended=true;clearInterval(timerId);endTurn()};
+      if(et)et.onclick=()=>{ended=true;clearTimeout(resTimer);clearInterval(timerId);endTurn()};
     }
   };
   draw();
@@ -478,7 +486,7 @@ function play(p){
     const t=document.getElementById('t'),b=document.getElementById('b');
     if(t)t.textContent=Math.max(left,0);
     if(b)b.style.width=Math.max(left,0)/st.time*100+'%';
-    if(left<=0&&!ended){ended=true;clearInterval(timerId);beep();setTimeout(endTurn,400)}
+    if(left<=0&&!ended){ended=true;clearTimeout(resTimer);clearInterval(timerId);beep();setTimeout(endTurn,400)}
   },1000);
 }
 
